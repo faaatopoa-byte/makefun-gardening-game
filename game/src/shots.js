@@ -59,37 +59,39 @@ function stageCover(state) {
   state.hover = 7;
   state.watering = 0.6;
   state.message = 'Watered. The soil drinks it in.';
-  setPlot(state, 0, 'pumpkin', 0.55, 62, 78);
+  // A full, lived-in garden: nineteen beds planted across every stage
+  // (seed, sprout, growing, young fruit, READY), one weedy bed for honesty.
+  setPlot(state, 0, 'pumpkin', 0.82, 62, 78);
   setPlot(state, 1, 'sunflower', 1, 70, 82);
-  setPlot(state, 2, 'tomato', 0.82, 58, 74);
-  setPlot(state, 3, 'corn', 0.6, 66, 80);
+  setPlot(state, 2, 'tomato', 0.85, 58, 74);
+  setPlot(state, 3, 'corn', 0.65, 66, 80);
   setPlot(state, 4, 'carrot', 1, 72, 76);
-  setPlot(state, 5, 'tomato', 0.45, 40, 68);
-  setPlot(state, 6, 'chili', 0.9, 64, 84);
-  setPlot(state, 7, 'sunflower', 0.3, 88, 86);
+  setPlot(state, 5, 'tomato', 0.52, 40, 68);
+  setPlot(state, 6, 'chili', 0.95, 64, 84);
+  setPlot(state, 7, 'sunflower', 0.55, 88, 86);
   setPlot(state, 8, 'clover', 1, 60, 92);
-  setPlot(state, 9, 'corn', 0.2, 52, 64);
-  setPlot(state, 10, 'carrot', 0.1, 58, 72);
-  setPlot(state, 11, 'chili', 0.5, 34, 58, { aphids: true });
+  setPlot(state, 9, 'corn', 0.48, 52, 64);
+  setPlot(state, 10, 'carrot', 0.35, 58, 72);
+  setPlot(state, 11, 'chili', 0.62, 34, 58, { aphids: true });
   setPlot(state, 12, 'tomato', 1, 74, 88);
-  setPlot(state, 13, 'pumpkin', 0.18, 56, 70);
-  setPlot(state, 14, 'clover', 0.5, 62, 90);
-  setPlot(state, 15, 'carrot', 0.7, 66, 74);
+  setPlot(state, 13, 'pumpkin', 0.38, 56, 70);
+  setPlot(state, 14, 'clover', 0.78, 62, 90);
+  setPlot(state, 15, 'carrot', 0.82, 66, 74);
   emptyPlot(state, 16, 48, 66, true);
-  setPlot(state, 17, 'sunflower', 0.75, 60, 80);
-  setPlot(state, 18, 'corn', 0.85, 68, 84);
-  setPlot(state, 19, 'tomato', 0.08, 54, 62);
+  setPlot(state, 17, 'sunflower', 0.82, 60, 80);
+  setPlot(state, 18, 'corn', 0.92, 68, 84);
+  setPlot(state, 19, 'tomato', 0.06, 54, 62);
   // Droplets in the air under the can's spout, over the bed being watered.
-  for (let i = 0; i < 12; i += 1) {
+  for (let i = 0; i < 16; i += 1) {
     state.particles.push({
       kind: 'drop',
-      x: 402 + (i % 4) * 11,
-      y: 288 + Math.floor(i / 4) * 11,
+      x: 396 + (i % 4) * 13,
+      y: 282 + Math.floor(i / 4) * 12,
       vx: 0,
       vy: 60,
-      life: 0.4,
+      life: 0.45,
       max: 0.5,
-      size: 3.5,
+      size: 4,
     });
   }
   return state;
@@ -133,7 +135,7 @@ function stagePlant(state) {
   emptyPlot(state, 17, 42, 60);
   setPlot(state, 18, 'carrot', 0.05, 56, 68);
   emptyPlot(state, 19, 38, 56);
-  addPopup(state, 238, 238, 'Carrot planted', '#2f6b2f');
+  addPopup(state, 269, 238, 'Carrot planted', '#2f6b2f');
   return state;
 }
 
@@ -174,11 +176,11 @@ function stageHarvest(state) {
   setPlot(state, 17, 'pumpkin', 0.45, 58, 72);
   setPlot(state, 18, 'corn', 1, 68, 84);
   setPlot(state, 19, 'clover', 0.25, 56, 86);
-  // The payout moment: stars and bonus gold text over the harvested bed (plot 12),
-  // clear of the gardener standing at its right edge.
-  addPopup(state, 425, 352, '+184c ★★★', '#b8860b');
-  addPopup(state, 425, 378, 'Season bonus x1.5', '#7a4d00');
-  state.particles.push({ kind: 'fly', crop: 'pumpkin', x: 430, y: 395, tx: 1090, ty: 470, t: 0, life: 0.45, max: 0.65, size: 17 });
+  // The payout moment: stars and bonus gold text centred on the harvested
+  // bed (plot 12, centre x=435), each popup measured to fit inside the bed.
+  addPopup(state, 435, 356, '+184c ★★★', '#b8860b');
+  addPopup(state, 435, 382, 'Season bonus x1.5', '#7a4d00');
+  state.particles.push({ kind: 'fly', crop: 'pumpkin', x: 435, y: 400, tx: 1090, ty: 470, t: 0, life: 0.55, max: 0.65, size: 22 });
   for (let i = 0; i < 8; i += 1) {
     state.particles.push({
       kind: 'sparkle',

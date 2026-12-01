@@ -190,27 +190,40 @@ function drawCrop(ctx, state, plot, cx, baseY, rect) {
   ctx.save();
   ctx.translate(cx + sway, baseY + bob);
   if (stage === 0) {
-    // Seed: three pale dots pressed into the soil with a tiny mound.
+    // Seed: a clear soil mound with three pale seeds and the first green nub
+    // breaking the surface, big enough to read as "just planted" at any size.
     ctx.fillStyle = shade(PALETTE.soilMid, -14);
     ctx.beginPath();
-    ctx.ellipse(0, 0, 22, 7, 0, Math.PI, Math.PI * 2);
+    ctx.ellipse(0, 0, 34, 10, 0, Math.PI, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = '#f5e6c4';
-    [-11, 0, 11].forEach((dx) => {
+    [-17, 0, 17].forEach((dx) => {
       ctx.beginPath();
-      ctx.ellipse(dx, -3, 4, 3, 0.4, 0, Math.PI * 2);
+      ctx.ellipse(dx, -4, 6, 4.4, 0.4, 0, Math.PI * 2);
       ctx.fill();
     });
-  } else if (stage === 1) {
-    drawStem(ctx, crop, 16, droop);
-    drawLeaves(ctx, crop, 2, 13, droop);
-  } else if (stage === 2) {
-    drawStem(ctx, crop, 34, droop);
-    drawLeaves(ctx, crop, 4, 20, droop);
+    ctx.strokeStyle = crop.leaf;
+    ctx.lineWidth = 4;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(0, -6);
+    ctx.quadraticCurveTo(2, -13, 6, -16);
+    ctx.stroke();
+    ctx.fillStyle = crop.leaf;
+    ctx.beginPath();
+    ctx.ellipse(9, -17, 6, 3.2, -0.5, 0, Math.PI * 2);
+    ctx.fill();
   } else {
-    drawStem(ctx, crop, crop.id === 'sunflower' || crop.id === 'corn' ? 52 : 42, droop);
-    drawLeaves(ctx, crop, 5, 24, droop);
-    drawFruit(ctx, crop, stage === 4, droop);
+    // A bed grows a small cluster, not one lonely stem: two side shoots flank
+    // the main plant so the bed reads full and alive even in a tiny screenshot.
+    if (stage >= 2) {
+      drawOnePlant(ctx, crop, Math.max(1, stage - 1), droop, -40, 0.68);
+      drawOnePlant(ctx, crop, Math.max(1, stage - 1), droop, 40, 0.68);
+    } else {
+      drawOnePlant(ctx, crop, 1, droop, -32, 0.6);
+      drawOnePlant(ctx, crop, 1, droop, 32, 0.6);
+    }
+    drawOnePlant(ctx, crop, stage, droop, 0, 1);
   }
   ctx.restore();
 
@@ -221,15 +234,37 @@ function drawCrop(ctx, state, plot, cx, baseY, rect) {
   ctx.fillStyle = ripe ? PALETTE.coin : PALETTE.good;
   ctx.fillRect(rect.x + 16, rect.y + rect.h - 26, (rect.w - 32) * ratio, 5);
   if (ripe) {
-    // A dark pill keeps READY readable over soil and glow at any size.
+    // A dark pill keeps READY readable over soil and glow at any size. It
+    // sits in the bed's top-left corner, clear of tall flower heads and
+    // fruit in the middle of the bed.
     ctx.fillStyle = '#2e4a26';
-    roundRect(ctx, cx - 34, rect.y + 15, 68, 20, 10);
+    roundRect(ctx, rect.x + 8, rect.y + 14, 64, 19, 9.5);
     ctx.fill();
     ctx.fillStyle = '#ffe9a8';
     ctx.font = 'bold 13px Arial, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('READY', cx, rect.y + 29);
+    ctx.fillText('READY', rect.x + 40, rect.y + 28);
   }
+}
+
+// One plant of the cluster: stem, leaves and (from stage 3) fruit, scaled so
+// side shoots stay smaller than the hero plant in the middle of the bed.
+function drawOnePlant(ctx, crop, stage, droop, dx, scale) {
+  ctx.save();
+  ctx.translate(dx, 0);
+  ctx.scale(scale, scale);
+  if (stage === 1) {
+    drawStem(ctx, crop, 24, droop);
+    drawLeaves(ctx, crop, 3, 18, droop);
+  } else if (stage === 2) {
+    drawStem(ctx, crop, 46, droop);
+    drawLeaves(ctx, crop, 5, 27, droop);
+  } else {
+    drawStem(ctx, crop, crop.id === 'sunflower' || crop.id === 'corn' ? 58 : 56, droop);
+    drawLeaves(ctx, crop, 6, 32, droop);
+    drawFruit(ctx, crop, stage === 4, droop);
+  }
+  ctx.restore();
 }
 
 function drawStem(ctx, crop, height, droop) {
@@ -269,6 +304,7 @@ function drawFruit(ctx, crop, ripe, droop) {
   const full = ripe ? 1 : 0.55;
   ctx.save();
   ctx.translate(droop * 1.6, 0);
+  ctx.scale(1.22, 1.22);
   if (crop.id === 'carrot') {
     ctx.fillStyle = ripe ? crop.color : '#d9a05b';
     ctx.beginPath();
@@ -310,12 +346,12 @@ function drawFruit(ctx, crop, ripe, droop) {
     for (let i = 0; i < 10; i += 1) {
       const a = (i * Math.PI) / 5;
       ctx.beginPath();
-      ctx.ellipse(Math.cos(a) * 15, -56 + Math.sin(a) * 15, 8 * full + 2, 4.5, a, 0, Math.PI * 2);
+      ctx.ellipse(Math.cos(a) * 15, -52 + Math.sin(a) * 15, 8 * full + 2, 4.5, a, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.fillStyle = '#7a4a1e';
     ctx.beginPath();
-    ctx.arc(0, -56, 10 * full + 2, 0, Math.PI * 2);
+    ctx.arc(0, -52, 10 * full + 2, 0, Math.PI * 2);
     ctx.fill();
   } else if (crop.id === 'corn') {
     ctx.fillStyle = ripe ? crop.color : '#cddc39';
@@ -544,7 +580,7 @@ function drawParticles(ctx, state) {
     if (p.kind === 'drop') {
       ctx.fillStyle = `rgba(61,155,233,${alpha})`;
       ctx.beginPath();
-      ctx.ellipse(p.x, p.y, 2, 3.4, 0, 0, Math.PI * 2);
+      ctx.ellipse(p.x, p.y, 2.7, 4.6, 0, 0, Math.PI * 2);
       ctx.fill();
     } else if (p.kind === 'soil') {
       ctx.fillStyle = `rgba(110,71,37,${alpha})`;
@@ -561,18 +597,151 @@ function drawParticles(ctx, state) {
       ctx.fill();
     } else if (p.kind === 'fly') {
       const t = 1 - p.life / p.max;
-      const x = p.x + (p.tx - p.x) * t;
-      const y = p.y + (p.ty - p.y) * t - Math.sin(t * Math.PI) * 90;
+      const pos = (tt) => ({
+        x: p.x + (p.tx - p.x) * tt,
+        y: p.y + (p.ty - p.y) * tt - Math.sin(tt * Math.PI) * 90,
+      });
+      // Sparkle trail along the arc already flown, so the eye can follow the
+      // harvest from the bed to the basket.
+      for (let i = 1; i <= 5; i += 1) {
+        const tt = t - i * 0.045;
+        if (tt < 0) break;
+        const tp = pos(tt);
+        ctx.fillStyle = `rgba(255,217,59,${0.55 - i * 0.09})`;
+        star(ctx, tp.x, tp.y + 6, 6 - i * 0.7);
+      }
+      const { x, y } = pos(t);
       const crop = CROP_BY_ID[p.crop];
-      ctx.fillStyle = crop.color;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(Math.sin(t * Math.PI * 2) * 0.18);
+      drawFlyCrop(ctx, crop, p.size * (1 - t * 0.25));
+      ctx.restore();
+    }
+  }
+}
+
+// The harvested crop in flight, drawn as itself: a ribbed pumpkin with its
+// stalk, a tomato with its green calyx, a carrot with leafy top, and so on —
+// never a plain coloured ball.
+function drawFlyCrop(ctx, crop, s) {
+  if (crop.id === 'pumpkin') {
+    ctx.fillStyle = crop.color;
+    ctx.beginPath();
+    ctx.ellipse(0, 2, s * 1.05, s * 0.82, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,0.22)';
+    ctx.lineWidth = 2;
+    [-0.55, 0, 0.55].forEach((k) => {
       ctx.beginPath();
-      ctx.arc(x, y, p.size * (1 - t * 0.4), 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = crop.leaf;
+      ctx.ellipse(k * s, 2, s * 0.34, s * 0.76, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    });
+    ctx.fillStyle = crop.leaf;
+    ctx.beginPath();
+    ctx.ellipse(2, -s * 0.85, 3.4, s * 0.3, 0.35, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.3)';
+    ctx.beginPath();
+    ctx.ellipse(-s * 0.4, -s * 0.25, s * 0.28, s * 0.16, -0.5, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (crop.id === 'tomato') {
+    ctx.fillStyle = crop.color;
+    ctx.beginPath();
+    ctx.arc(0, 2, s * 0.82, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = crop.leaf;
+    for (let i = 0; i < 5; i += 1) {
+      const a = (i * Math.PI * 2) / 5;
       ctx.beginPath();
-      ctx.ellipse(x + 6, y - 10, 7, 3.5, -0.5, 0, Math.PI * 2);
+      ctx.ellipse(Math.cos(a) * s * 0.4, -s * 0.62 + Math.sin(a) * s * 0.16, s * 0.34, s * 0.15, a, 0, Math.PI * 2);
       ctx.fill();
     }
+    ctx.fillStyle = 'rgba(255,255,255,0.35)';
+    ctx.beginPath();
+    ctx.arc(-s * 0.3, -s * 0.2, s * 0.22, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (crop.id === 'carrot') {
+    ctx.fillStyle = crop.color;
+    ctx.beginPath();
+    ctx.moveTo(-s * 0.62, -s * 0.3);
+    ctx.lineTo(s * 0.62, -s * 0.3);
+    ctx.lineTo(0, s * 1.0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,0.2)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-s * 0.4, 0);
+    ctx.lineTo(s * 0.4, 0);
+    ctx.stroke();
+    ctx.fillStyle = crop.leaf;
+    [-0.5, 0, 0.5].forEach((k) => {
+      ctx.beginPath();
+      ctx.ellipse(k * s, -s * 0.62, s * 0.2, s * 0.42, k * 0.8, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  } else if (crop.id === 'sunflower') {
+    ctx.fillStyle = crop.color;
+    for (let i = 0; i < 10; i += 1) {
+      const a = (i * Math.PI) / 5;
+      ctx.beginPath();
+      ctx.ellipse(Math.cos(a) * s * 0.72, Math.sin(a) * s * 0.72, s * 0.4, s * 0.2, a, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.fillStyle = '#7a4a1e';
+    ctx.beginPath();
+    ctx.arc(0, 0, s * 0.5, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (crop.id === 'corn') {
+    ctx.fillStyle = crop.color;
+    ctx.beginPath();
+    ctx.ellipse(0, -s * 0.1, s * 0.5, s * 0.95, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#b8860b';
+    ctx.lineWidth = 1.8;
+    [-0.55, -0.1, 0.35].forEach((k) => {
+      ctx.beginPath();
+      ctx.moveTo(-s * 0.42, k * s);
+      ctx.lineTo(s * 0.42, k * s);
+      ctx.stroke();
+    });
+    ctx.fillStyle = crop.leaf;
+    ctx.beginPath();
+    ctx.ellipse(-s * 0.45, s * 0.55, s * 0.22, s * 0.6, 0.5, 0, Math.PI * 2);
+    ctx.ellipse(s * 0.45, s * 0.55, s * 0.22, s * 0.6, -0.5, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (crop.id === 'chili') {
+    ctx.fillStyle = crop.color;
+    ctx.beginPath();
+    ctx.ellipse(0, s * 0.25, s * 0.36, s * 0.85, 0.35, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = crop.leaf;
+    ctx.beginPath();
+    ctx.ellipse(-s * 0.28, -s * 0.55, s * 0.3, s * 0.16, -0.4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = crop.leaf;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(-s * 0.3, -s * 0.6);
+    ctx.quadraticCurveTo(-s * 0.45, -s * 0.85, -s * 0.2, -s * 0.95);
+    ctx.stroke();
+  } else {
+    // Clover: three round leaves and its white flower.
+    ctx.fillStyle = '#43b968';
+    [-0.55, 0, 0.55].forEach((k) => {
+      ctx.beginPath();
+      ctx.arc(k * s, s * 0.15, s * 0.45, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(0, -s * 0.45, s * 0.32, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#ffd93b';
+    ctx.beginPath();
+    ctx.arc(0, -s * 0.45, s * 0.13, 0, Math.PI * 2);
+    ctx.fill();
   }
 }
 

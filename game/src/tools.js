@@ -115,11 +115,12 @@ function harvestPlot(state, plot, index, cx, cy) {
     t: 0,
     life: 0.65,
     max: 0.65,
-    size: 15,
+    size: 18,
   });
   burst(state, cx, cy, 'sparkle', 10);
   const starText = '★'.repeat(stars);
-  addPopup(state, cx, cy - 34, `+${pay}c ${starText}`, bonus > 1 ? '#b8860b' : '#2f6b2f');
+  addPopup(state, cx, cy - 36, `+${pay}c ${starText}`, bonus > 1 ? '#b8860b' : '#2f6b2f');
+  if (bonus > 1) addPopup(state, cx, cy - 10, 'Season bonus x1.5', '#7a4d00');
   // Soil remembers: most crops take fertility out, clover puts it back.
   plot.fertility = Math.max(5, Math.min(100, plot.fertility + (crop.soilGift ? crop.soilGift : -16)));
   plot.crop = null;

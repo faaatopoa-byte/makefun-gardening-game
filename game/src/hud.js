@@ -2,7 +2,7 @@
 // the right, tools and the End Day button below, plus the night, season and year cards.
 // Hit rectangles are exported so input.js clicks exactly what is drawn.
 
-import { CROPS, DAYS_PER_SEASON, LAYOUT, PALETTE, SEASONS, TOOLS, WEATHERS, YEAR_GOAL, seasonBonus, seedPrice } from './config.js';
+import { CROPS, DAYS_PER_SEASON, LAYOUT, PALETTE, PLOT_W, SEASONS, TOOLS, WEATHERS, YEAR_GOAL, seasonBonus, seedPrice } from './config.js';
 import { roundRect, shade, star } from './render.js';
 
 const FONT = 'Arial, Helvetica, sans-serif';
@@ -427,13 +427,29 @@ function drawToolIcon(ctx, id, x, y) {
 
 function drawPopups(ctx, state) {
   ctx.textAlign = 'center';
+  // A popup belongs to its bed: the text is measured and shrunk until the
+  // whole pill (text + padding) fits inside one plot width with margin to
+  // spare, so a long payout line can never spill over the neighbouring beds.
+  const maxTextW = PLOT_W - 46;
   for (const p of state.popups) {
     const t = 1 - p.life / p.max;
     const y = p.y - t * 34;
-    ctx.font = `bold 19px ${FONT}`;
-    ctx.lineWidth = 4;
-    ctx.strokeStyle = 'rgba(255,248,231,0.9)';
-    ctx.strokeText(p.text, p.x, y);
+    let size = 19;
+    ctx.font = `bold ${size}px ${FONT}`;
+    while (ctx.measureText(p.text).width > maxTextW && size > 11) {
+      size -= 1;
+      ctx.font = `bold ${size}px ${FONT}`;
+    }
+    const tw = ctx.measureText(p.text).width;
+    const pillW = tw + 18;
+    const pillH = size + 11;
+    ctx.fillStyle = 'rgba(255,248,231,0.94)';
+    roundRect(ctx, p.x - pillW / 2, y - size - 3, pillW, pillH, pillH / 2);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(122,77,0,0.35)';
+    ctx.lineWidth = 1.5;
+    roundRect(ctx, p.x - pillW / 2, y - size - 3, pillW, pillH, pillH / 2);
+    ctx.stroke();
     ctx.fillStyle = p.color;
     ctx.fillText(p.text, p.x, y);
   }
